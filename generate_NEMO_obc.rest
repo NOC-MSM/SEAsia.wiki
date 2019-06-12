@@ -1,0 +1,241 @@
+Generating open boundary condition files from NEMO parent data
+==============================================================
+
+The following describes how to generate open boundary condition files using
+NEMO parent data, where you have access to the parent grid files. Specifically,
+generating open boundaries from ORCA0083-N06 hosted on JASMIN.
+
+(Additionally, and optionally, generation of FES2014 tidal boundary data is also described).
+
+* parent data source: ORCA0083-N06 - (T,S,U,V 5-day mean variables)
+* Data web viewable at: http://gws-access.ceda.ac.uk/public/nemo/runs/ORCA0083-N06/means/1960/
+* Data files readable at e.g.: /gws/nopw/j04/nemo_vol1/ORCA0083-N006/means/1960
+
+* parent data source (harmonic Z,U,V): FES2014 tidal data (optional)
+* generation tool: PyNEMO
+* parent data on JASMIN. Though use sshfs to mount the disk and run from livljobs6,
+since JASMIN machines had memory issues.
+* Generate multiple years in yearly blocks.
+
+For the purposes of progress I am going to do the open bcs extraction using
+`pynemo install on JASMIN or livljobs <https://github.com/NOC-MSM/BoBEAS/wiki/install_pynemo>`_.
+
+
+Workflow: UPDATE_ME
+=========
+
+* build parent grid files
+* Generate monthly boundary files from parent on parent grid
+* Build PyNEMO namelist files
+* run PyNEMO
+* Generating harmonic tidal boundary conditions
+
+
+**UPDATE ME** Alternatively the files generated here can be downloaded from `JASMIN data storage <https://github.com/NOC-MSM/BoBEAS/wiki/JASMIN_data_storage>`_.
+
+
+For the purposes of progress I am going to do the open bcs extraction using
+pynemo install on JASMIN ``<install_nrct.rst>_``. This might be better done
+mounting the JASMIN fileserver over SSHFS https://github.com/jdha/PyNEMO/wiki/SSHFS
+
+The following started as an implementation of James' notes: https://github.com/jdha/PyNEMO/wiki/Accessing-data:-Hints-and-Tips
+But then he produced NCML files that took away all the pain. So jump to the next
+section
+
+
+Fetch parent grid data
+======================
+
+For ORCA0083-N06 the vertical and horizontal grid files can be fetched::
+
+  $ livljobs6:
+
+  cd /projectsa/accord/
+  git clone git@github.com:NOC-MSM/SEAsia.git
+
+  cd SEAsia/START_FILES/OPEN_BOUNDARIES
+  wget http://gws-access.ceda.ac.uk/public/nemo/runs/ORCA0083-N06/domain/mesh_hgr.nc
+  wget http://gws-access.ceda.ac.uk/public/nemo/runs/ORCA0083-N06/domain/mesh_zgr.nc
+  wget http://gws-access.ceda.ac.uk/public/nemo/runs/ORCA0083-N06/domain/mask.nc
+
+  mv mesh_hgr.nc mesh_hgr_src_N06.nc
+  mv mesh_zgr.nc mesh_zgr_src_N06.nc
+  mv mask.nc mask_src_N06.nc
+
+There was some funny behaviour where the namelist would not accept NCML relabelling
+of gdept_0 in the SRC ZGR variables. So rename manually::
+
+  module load anaconda/2.1.0  # Want python2
+  ncrename -v gdept_0,gdept_0_old -v gdept_1d,gdept_0 mesh_zgr_src_N06.nc mesh_zgr_src_N06_renamed.nc
+
+Edit the pynemo namelist file to use these grid files::
+
+  sn_src_hgr = './mesh_hgr_src_N06.nc'   !  parent /grid/
+  sn_src_zgr = './mesh_zgr_src_N06_renamed.nc'   !  parent
+  sn_src_msk = './mask_src_N06.nc'       ! parent
+
+
+Edit the IO files to use SSHFS links::
+
+  sn_src_dir = 'ORCA0083_N06_1960.ncml'       ! src_files/'
+  sn_dst_dir = '/projectsa/accord/SEAsia/START_FILES/OPEN_BOUNDARIES/'
+
+
+
+
+
+
+
+
+Generate monthly boundary files
+===============================
+
+
+Notes on generating a year of monthly boundary files. E.g. for 2018
+-------------------------------------------------------------------
+
+The CMEMS data are daily. Here I either use existing daily files (that Ash downloaded)
+, or fresh downloads. The former is preferable as it takes hours to download a year of data
+and longer to deal with the data drop outs.
+
+In summary:
+
+* Link to 5-day mean files on JASMIN using SSHFS and NCML files.
+
+* build yearly PyNEMO namelist files
+
+* run PyNEMO;
+
+* clip velocity fields
+
+
+
+
+At this stage you should have monthly netcdf files from the parent data of T,S,U,V,SSH.
+These are then processed to extract and interpolate the boundary values in the child model.
+
+
+Build PyNEMO namelist files
+===========================
+
+Build NCML file for all the monthly inputs. Note have to have wrap around values for
+the interpolation to work over multiples of single months. This might mean spoofing
+the dates for Jan 1st and Dec 31st fields, from
+the neighbouring years, if the fields do not exist.
+
+Get files from repository. See e.g. `mercator_2018.ncml <https://github.com/NOC-MSM/BoBEAS/blob/master/STARTFILES/OPEN_BOUNDARIES/mercator_2018.ncml>`_
+Which is read by `namelist_2018.bdy <https://github.com/NOC-MSM/BoBEAS/blob/master/STARTFILES/OPEN_BOUNDARIES/namelist_2018.bdy>`_
+
+Follow instructions to `install pynemo <https://github.com/NOC-MSM/BoBEAS/wiki/install_pynemo>`_
+
+You are then ready to run the PyNEMO tool for the open boundary conditions.
+
+
+
+
+
+Run PyNEMO
+==========
+
+PyNEMO can be run on JASMIN. I `installed and tested <https://github.com/NOC-MSM/BoBEAS/wiki/install_pynemo>`_ it there
+though all the work was done on a local (livljobs) server. After generating the files
+I clip the velocities to keep things stable (there must have been a mismatch
+between the vertical masks which I haven't ironed out.)
+
+
+
+
+
+
+Running PyNEMO on livljobs
+--------------------------
+
+JASMIN didn't have enough memory to complete the dev cycle / debugging (using
+global data sets) so I have
+rsynced the ``SEAsia/INPUTS`` directory to Liverpool and proceeded from there. (For
+my interest: ``$INPUTS = /projectsa/accord/SEAsia/INPUTS/``)::
+
+  cd /projectsa/accord/SEAsia/START_FILES/OPEN_BOUNDARIES
+
+  module load anaconda/2.1.0  # Want python2
+  source activate nrct_env
+  export LD_LIBRARY_PATH=/usr/lib/jvm/jre-1.7.0-openjdk.x86_64/lib/amd64/server:$LD_LIBRARY_PATH
+
+  pynemo -s namelist_jan60.bdy
+
+
+
+This should produce a year of monthly files like (here for Jan 2016)::
+
+  SEAsia_bt_bdyT_y2016m01.nc
+  SEAsia_bdyT_y2016m01.nc
+  SEAsia_bdyU_y2016m01.nc
+  SEAsia_bdyV_y2016m01.nc
+
+
+
+Clip velocity fields
+--------------------
+
+Finally `clip the VELOCITY <https://github.com/NOC-MSM/BoBEAS/blob/master/STARTFILES/OPEN_BOUNDARIES/clip_bdy_vel.py>`_ boundaries
+(because I am being super conservative about keeping this stable - and I have a
+suspicion I wasn't careful with the masking), and copy to ARCHER::
+
+   python clip_bdy_vel.py
+
+This automates (across a year of files)::
+
+  ncap2 -O -s 'where(vomecrty<-0.5) vomecrty=-0.5' BoBEAS_bdyV_y2018m01.nc BoBEAS_bdyV_y2018m12.nc
+  ncap2 -O -s 'where(vomecrty>0.5)  vomecrty=0.5'  BoBEAS_bdyV_y2018m01.nc BoBEAS_bdyV_y2018m12.nc
+  ncap2 -O -s 'where(vozocrtx<-0.5) vozocrtx=-0.5' BoBEAS_bdyU_y2018m01.nc BoBEAS_bdyU_y2018m12.nc
+  ncap2 -O -s 'where(vozocrtx>0.5)  vozocrtx=0.5'  BoBEAS_bdyU_y2018m01.nc BoBEAS_bdyU_y2018m12.nc
+  rsync ... to_ARCHER ...
+
+Copy the T files too (because the script didn't do that!)::
+
+  for file in BoBEAS_bt_bdyT_y2018*nc; do rsync -uvt $file jelt@login.archer.ac.uk:/work/n01/n01/jelt/BoBEAS/EXP_2016/OBC/.; done
+  for file in BoBEAS_bdyT_y2018*nc; do rsync -uvt $file jelt@login.archer.ac.uk:/work/n01/n01/jelt/BoBEAS/EXP_2016/OBC/.; done
+
+
+
+
+Generating harmonic TIDAL boundary conditions
+=============================================
+
+PyNEMO has to be re-built to generate the tides. This is because I was not smart
+enough to embed this changes required into the same branch. Of course this will all
+be fixed but for now it is a bit of a hack.
+
+Recall  PyNEMO for 3d fields was build on branch ORCA0083.
+Here we build on branch ``Generalise-tide-input``.
+Manually set FES as data source in ``Python/pynemo/tide/nemo_bdy_tide3.py``. This requires a hardwired
+path to the FES2014 data. (The path for tidal forcing in namelist.bdy is not read. So make the appropriate downloads and path edits if you want to
+generate you own tidal harmonic boundaries. Otherwise use the files shared on JASMIN).
+
+Compile pynemo etc as in `install_nrct <http://livyum2/gitlab/NEMO-RELOC/install_nrct.html>`_
+
+In a ``namelist.bdy`` set rimwidth=1 and turn off all the open bcs stuff::
+
+  ln_dyn2d       = .false.               !  boundary conditions for barotropic fields
+  ln_dyn3d       = .false.               !  boundary conditions for baroclinic velocities
+  ln_tra         = .false.               !  boundary conditions for T and S
+
+Just use::
+
+   ln_tide = .true.
+
+Run (e.g.)::
+
+  pynemo -s namelist_FES14.bdy
+
+Generates::
+
+  coordinates.bdy.nc
+  SEAsia_bdytide*rotT*nc
+
+Beware that this ``coordinates.bdy.nc`` has a different rimwidth to the one you want to use.
+Delete it straight away so you don't get it mixed up::
+
+  rm coordinates.bdy.nc
+
+Put the new files where they need to be (i.e. where the NEMO ``namelist_cfg`` points)
