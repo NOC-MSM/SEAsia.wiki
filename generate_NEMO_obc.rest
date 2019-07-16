@@ -186,10 +186,11 @@ Build PyNEMO
 PyNEMO can be run on livljobs6. First build it following e.g. `install_nrct <http://livyum2/gitlab/NEMO-RELOC/install_nrct.html>`_
 (the livljobs4 instructions are fine for livljobs6).
 
-Note however that following the build statement you need to switch to the ORCA0083 branch. I.e.::
+Note however that following the build statement you need to ``git checkout`` to
+ the ORCA0083 branch. I.e.::
 
   git clone https://jpolton@bitbucket.org/jdha/nrct.git nrct  # Give jpolton@bitbucket passwd
-  **git checkout ORCA0083**
+  git checkout ORCA0083
   cd $WORK/$USER/nrct/Python
 
 
