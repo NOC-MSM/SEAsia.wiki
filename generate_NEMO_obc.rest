@@ -3,7 +3,7 @@ Generating open boundary condition files from NEMO parent data
 
 The following describes how to generate open boundary condition files using
 NEMO parent data, where you have access to the parent grid files. Specifically,
-generating open boundaries from ORCA0083-N06 hosted on JASMIN.
+generating open boundaries on livljobs6 from ORCA0083-N06 hosted on JASMIN.
 
 (Additionally, and optionally, generation of FES2014 tidal boundary data is also described).
 
@@ -18,35 +18,59 @@ since JASMIN machines had memory issues.
 * Generate multiple years in yearly blocks.
 
 For the purposes of progress I am going to do the open bcs extraction using
-`pynemo install on JASMIN or livljobs <https://github.com/NOC-MSM/BoBEAS/wiki/install_pynemo>`_.
+ `install_nrct <http://livyum2/gitlab/NEMO-RELOC/install_nrct.html>`_
 
 
-Workflow: UPDATE_ME
+Workflow:
 =========
 
+* set up sshfs link to parent data on JASMIN
 * build parent grid files
-* Generate monthly boundary files from parent on parent grid
-* Build PyNEMO namelist files
-* run PyNEMO
+* Prepare annual NCML files of forcing data
+* Build PyNEMO
+* Run PyNEMO (on livljobs)
+
+Also this note describes how to
+
 * Generating harmonic tidal boundary conditions
 
 
 **UPDATE ME** Alternatively the files generated here can be downloaded from `JASMIN data storage <https://github.com/NOC-MSM/BoBEAS/wiki/JASMIN_data_storage>`_.
 
 
-For the purposes of progress I am going to do the open bcs extraction using
-pynemo install on JASMIN ``<install_nrct.rst>_``. This might be better done
-mounting the JASMIN fileserver over SSHFS https://github.com/jdha/PyNEMO/wiki/SSHFS
 
-The following started as an implementation of James' notes: https://github.com/jdha/PyNEMO/wiki/Accessing-data:-Hints-and-Tips
-But then he produced NCML files that took away all the pain. So jump to the next
-section
+Set up sshfs link to parent data on JASMIN
+==========================================
+
+Follow James' notes to mount the fileserver over SSHFS https://github.com/jdha/PyNEMO/wiki/SSHFS
+If this is successful then the JASMIN files should be listable using e.g. `ls`.
+
+When setup, mount JASMIN as follows. Activate the ssh key agent::
+
+  livljobs6 ~ $
+  exec ssh-agent $SHELL
+  ssh-add ~/.ssh/id_rsa_jasmin
+
+Make connection in 2 steps::
+
+  livljobs6 $
+  ssh -f jelt@jasmin-login1.ceda.ac.uk -L 2221:jasmin-sci1.ceda.ac.uk:22 -N
+  sshfs -p 2221 -o transform_symlinks localhost:/gws/nopw/j04/nemo_vol1/public/runs/ORCA0083-N06/ /work/jelt/mount_points/ORCA0083-N06/ -o default_permissions,uid=7051216,gid=26258,umask=022
+
+If this worked, the following should *not* be empty::
+
+  livljobs6 $
+  ls /work/jelt/mount_points/ORCA0083-N06/
 
 
-Fetch parent grid data
+
+
+Build parent grid data
 ======================
 
-For ORCA0083-N06 the vertical and horizontal grid files can be fetched::
+To map parent grid to child grid, the ORCA0083-N06 the vertical and horizontal
+grid files are required. These can be fetched and placed into an appropriate
+directory::
 
   $ livljobs6:
 
@@ -62,86 +86,110 @@ For ORCA0083-N06 the vertical and horizontal grid files can be fetched::
   mv mesh_zgr.nc mesh_zgr_src_N06.nc
   mv mask.nc mask_src_N06.nc
 
-There was some funny behaviour where the namelist would not accept NCML relabelling
-of gdept_0 in the SRC ZGR variables. So rename manually::
+There was some funny PyNEMO behaviour where the namelist would not accept NCML relabelling
+of gdept_0 in the SRC ZGR variables. So rename manually to avert the issue::
 
   module load anaconda/2.1.0  # Want python2
   ncrename -v gdept_0,gdept_0_old -v gdept_1d,gdept_0 mesh_zgr_src_N06.nc mesh_zgr_src_N06_renamed.nc
 
-Edit the pynemo namelist file to use these grid files::
+Edit the pynemo ``namelist*.bdy`` file to use these grid files::
 
   sn_src_hgr = './mesh_hgr_src_N06.nc'   !  parent /grid/
   sn_src_zgr = './mesh_zgr_src_N06_renamed.nc'   !  parent
   sn_src_msk = './mask_src_N06.nc'       ! parent
 
 
-Edit the IO files to use SSHFS links::
 
-  sn_src_dir = 'ORCA0083_N06_1960.ncml'       ! src_files/'
-  sn_dst_dir = '/projectsa/accord/SEAsia/START_FILES/OPEN_BOUNDARIES/'
+Prepare annual NCML files of forcing data
+=========================================
+
+Annual NCML files link together all the parent data, and include the last and
+first files from the proceeding and following year to allow time interpolation
+at the year ends. These files are prepared annually as PyNEMO is run annually to generate
+monthly files.
+
+First yearly folders of data are create, over sshfs to JASMIN, including neighbouring year end files.
+
+Make a place for collecting sym links to parent data::
+
+  mkdir /projectsa/accord/SEAsia/START_FILES/ORCA0083-N06
+  cd /projectsa/accord/SEAsia/START_FILES/OPEN_BOUNDARIES
+
+Generate the linked parent files::
+
+  ./sym_link_setup.bsh 1959 2016
+
+Where::
+
+  vi sym_link_setup.bsh
+
+  #!/bin/bash
+  # Script to generate annual folders of symbolic linked ORCA data.
+  # Source: /gws/nopw/j04/nemo_vol5/jdha/ORCA0083-N006/sym_link_setup
+  # Usage: ./sym_link_setup.bsh 1959 2016
+
+  PATH_TO_SYML=/projectsa/accord/SEAsia/START_FILES/ORCA0083-N06
+  PATH_TO_NEMO=/work/jelt/mount_points/ORCA0083-N06/means
+
+  for y in $(seq $1 $2)
+    do
+    cd $PATH_TO_NEMO/$y
+    mkdir $PATH_TO_SYML/$y
+    for g in T U V I W
+      do
+      for fn in *d05$g.nc
+        do
+        ln -s $PATH_TO_NEMO/$y/$fn $PATH_TO_SYML/$y/$fn
+      done
+    done
+    echo $y
+  done
+
+  for y in $(seq $1 $2)
+    do
+    cd $PATH_TO_SYML/$y
+    ym1=`expr $y - 1`
+    yp1=`expr $y + 1`
+    for g in T U V I W
+      do
+      if [ -e $PATH_TO_NEMO/$ym1/ORCA0083-N06_$ym1\1231d05$g.nc ]; then
+        ln -s $PATH_TO_NEMO/$ym1/ORCA0083-N06_$ym1\1231d05$g.nc ORCA0083-N06_$ym1\1231d05$g.nc
+      elif [ -e $PATH_TO_NEMO/$ym1/ORCA0083-N06_$ym1\1230d05$g.nc ]; then
+        ln -s $PATH_TO_NEMO/$ym1/ORCA0083-N06_$ym1\1230d05$g.nc ORCA0083-N06_$ym1\1230d05$g.nc
+      else
+        ln -s $PATH_TO_NEMO/$ym1/ORCA0083-N06_$ym1\1229d05$g.nc ORCA0083-N06_$ym1\1229d05$g.nc
+      fi
+      ln -s $PATH_TO_NEMO/$yp1/ORCA0083-N06_$yp1\0105d05$g.nc ORCA0083-N06_$yp1\0105d05$g.nc
+    done
+    echo $y
+  done
+
+**SOMETHING A BIT MORE CLEVER NEEDS TO BE DONE FOR 2013-2015 SINCE THESE ARE SYMLINKED ON JASMIN**
+
+
+Now generate the annual NCML files that control the netcdf listings into PyNEMO,
+specifying the SSHFS path to the parent files e.g.::
+
+  livljobs6:
+  cd /projectsa/accord/SEAsia/START_FILES/OPEN_BOUNDARIES/
+  ./ncml_setup.bsh 1959 2012 /projectsa/accord/SEAsia/START_FILES/ORCA0083-N06
+
+This will populate the directory NCML with annual ncml files, that reference netcdf
+files accessible over an SSHFS link.
 
 
 
 
-
-
-
-
-Generate monthly boundary files
-===============================
-
-
-Notes on generating a year of monthly boundary files. E.g. for 2018
--------------------------------------------------------------------
-
-The CMEMS data are daily. Here I either use existing daily files (that Ash downloaded)
-, or fresh downloads. The former is preferable as it takes hours to download a year of data
-and longer to deal with the data drop outs.
-
-In summary:
-
-* Link to 5-day mean files on JASMIN using SSHFS and NCML files.
-
-* build yearly PyNEMO namelist files
-
-* run PyNEMO;
-
-* clip velocity fields
-
-
-
-
-At this stage you should have monthly netcdf files from the parent data of T,S,U,V,SSH.
-These are then processed to extract and interpolate the boundary values in the child model.
-
-
-Build PyNEMO namelist files
-===========================
-
-Build NCML file for all the monthly inputs. Note have to have wrap around values for
-the interpolation to work over multiples of single months. This might mean spoofing
-the dates for Jan 1st and Dec 31st fields, from
-the neighbouring years, if the fields do not exist.
-
-Get files from repository. See e.g. `mercator_2018.ncml <https://github.com/NOC-MSM/BoBEAS/blob/master/STARTFILES/OPEN_BOUNDARIES/mercator_2018.ncml>`_
-Which is read by `namelist_2018.bdy <https://github.com/NOC-MSM/BoBEAS/blob/master/STARTFILES/OPEN_BOUNDARIES/namelist_2018.bdy>`_
-
-Follow instructions to `install pynemo <https://github.com/NOC-MSM/BoBEAS/wiki/install_pynemo>`_
-
-You are then ready to run the PyNEMO tool for the open boundary conditions.
-
-
-
-
-
-Run PyNEMO
+Build PyNEMO
 ==========
 
-PyNEMO can be run on JASMIN. I `installed and tested <https://github.com/NOC-MSM/BoBEAS/wiki/install_pynemo>`_ it there
-though all the work was done on a local (livljobs) server. After generating the files
-I clip the velocities to keep things stable (there must have been a mismatch
-between the vertical masks which I haven't ironed out.)
+PyNEMO can be run on livljobs6. First build it following e.g. `install_nrct <http://livyum2/gitlab/NEMO-RELOC/install_nrct.html>`_
+(the livljobs4 instructions are fine for livljobs6).
 
+Note however that following thet build statement you need to switch to the ORCA branch
+
+git clone https://jpolton@bitbucket.org/jdha/nrct.git nrct  # Give jpolton@bitbucket passwd
+git checkout
 
 
 
@@ -161,40 +209,22 @@ my interest: ``$INPUTS = /projectsa/accord/SEAsia/INPUTS/``)::
   source activate nrct_env
   export LD_LIBRARY_PATH=/usr/lib/jvm/jre-1.7.0-openjdk.x86_64/lib/amd64/server:$LD_LIBRARY_PATH
 
-  pynemo -s namelist_jan60.bdy
+  pynemo -s namelist_1967.bdy
 
 
+This should produce a year of monthly files like (here for Jan 1967)::
 
-This should produce a year of monthly files like (here for Jan 2016)::
-
-  SEAsia_bt_bdyT_y2016m01.nc
-  SEAsia_bdyT_y2016m01.nc
-  SEAsia_bdyU_y2016m01.nc
-  SEAsia_bdyV_y2016m01.nc
-
+  SEAsia_bt_bdyT_y1967m01.nc
+  SEAsia_bdyT_y1967m01.nc
+  SEAsia_bdyU_y1967m01.nc
+  SEAsia_bdyV_y1967m01.nc
 
 
-Clip velocity fields
---------------------
+Copy the files to ARCHER::
 
-Finally `clip the VELOCITY <https://github.com/NOC-MSM/BoBEAS/blob/master/STARTFILES/OPEN_BOUNDARIES/clip_bdy_vel.py>`_ boundaries
-(because I am being super conservative about keeping this stable - and I have a
-suspicion I wasn't careful with the masking), and copy to ARCHER::
+  for file in SEAsia_bt_bdyT_y1967*nc; do rsync -uvt $file jelt@login.archer.ac.uk:/work/n01/n01/jelt/SEAsia/INPUTS/OBC/.; done
+  for file in SEAsia_bdy[UVT]_y1967*nc; do rsync -uvt $file jelt@login.archer.ac.uk:/work/n01/n01/jelt/SEAsia/INPUTS/OBC/.; done
 
-   python clip_bdy_vel.py
-
-This automates (across a year of files)::
-
-  ncap2 -O -s 'where(vomecrty<-0.5) vomecrty=-0.5' BoBEAS_bdyV_y2018m01.nc BoBEAS_bdyV_y2018m12.nc
-  ncap2 -O -s 'where(vomecrty>0.5)  vomecrty=0.5'  BoBEAS_bdyV_y2018m01.nc BoBEAS_bdyV_y2018m12.nc
-  ncap2 -O -s 'where(vozocrtx<-0.5) vozocrtx=-0.5' BoBEAS_bdyU_y2018m01.nc BoBEAS_bdyU_y2018m12.nc
-  ncap2 -O -s 'where(vozocrtx>0.5)  vozocrtx=0.5'  BoBEAS_bdyU_y2018m01.nc BoBEAS_bdyU_y2018m12.nc
-  rsync ... to_ARCHER ...
-
-Copy the T files too (because the script didn't do that!)::
-
-  for file in BoBEAS_bt_bdyT_y2018*nc; do rsync -uvt $file jelt@login.archer.ac.uk:/work/n01/n01/jelt/BoBEAS/EXP_2016/OBC/.; done
-  for file in BoBEAS_bdyT_y2018*nc; do rsync -uvt $file jelt@login.archer.ac.uk:/work/n01/n01/jelt/BoBEAS/EXP_2016/OBC/.; done
 
 
 
