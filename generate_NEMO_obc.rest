@@ -167,6 +167,7 @@ Where::
 **SOMETHING A BIT MORE CLEVER NEEDS TO BE DONE FOR 2013-2015 SINCE THESE ARE SYMLINKED ON JASMIN**
 
 
+
 Now generate the annual NCML files that control the netcdf listings into PyNEMO,
 specifying the SSHFS path to the parent files e.g.::
 
@@ -176,6 +177,33 @@ specifying the SSHFS path to the parent files e.g.::
 
 This will populate the directory NCML with annual ncml files, that reference netcdf
 files accessible over an SSHFS link.
+
+NNote 1967 was a bit odd because of time stamps at year end having a 7 day break.
+ Manually fix. Removed sym link from Dec 1966 into 1967 dir::
+
+   livljobs6 NEMO_diag $ rm /projectsa/accord/SEAsia/START_FILES/ORCA0083-N06/1967/ORCA0083-N06_19661229d05?.nc
+
+Make special modification to 1967 NCML file to spoof 29th Dec 1966 timestamp to look like Dec 31st.
+
+::
+  vi NCML/ORCA0083_N06_1967.ncml
+  ...
+  <netcdf xmlns="http://www.unidata.ucar.edu/namespaces/netcdf/ncml-2.2">
+     <aggregation type="joinExisting" dimName="time_counter" >
+       <netcdf xmlns="http://www.unidata.ucar.edu/namespaces/netcdf/ncml-2.2">
+         <aggregation type="joinExisting" dimName="time_counter" >
+             <!-- Spoof timestampt to look like Dec31th-->
+             <netcdf location="/projectsa/accord/SEAsia/START_FILES/ORCA0083-N06/1966/ORCA0083-N06_19661229d05U.nc"  coordValue="536241600" />
+         </aggregation>
+       </netcdf>
+       <netcdf xmlns="http://www.unidata.ucar.edu/namespaces/netcdf/ncml-2.2">
+         <aggregation type="joinExisting" dimName="time_counter" >
+             <scan location="/projectsa/accord/SEAsia/START_FILES/ORCA0083-N06/1967/"  regExp=".*d05U\.nc$" />
+         </aggregation>
+       </netcdf>
+     </aggregation>
+  </netcdf>
+  ...
 
 
 
@@ -226,7 +254,6 @@ Copy the files to ARCHER::
 
   for file in SEAsia_bt_bdyT_y1967*nc; do rsync -uvt $file jelt@login.archer.ac.uk:/work/n01/n01/jelt/SEAsia/INPUTS/OBC/.; done
   for file in SEAsia_bdy[UVT]_y1967*nc; do rsync -uvt $file jelt@login.archer.ac.uk:/work/n01/n01/jelt/SEAsia/INPUTS/OBC/.; done
-
 
 
 
