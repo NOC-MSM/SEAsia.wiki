@@ -181,9 +181,14 @@ files accessible over an SSHFS link.
 NNote 1967 was a bit odd because of time stamps at year end having a 7 day break.
  Manually fix. Removed sym link from Dec 1966 into 1967 dir::
 
-   livljobs6 NEMO_diag $ rm /projectsa/accord/SEAsia/START_FILES/ORCA0083-N06/1967/ORCA0083-N06_19661229d05?.nc
+   livljobs6 NEMO_diag $
+   rm /projectsa/accord/SEAsia/START_FILES/ORCA0083-N06/1967/ORCA0083-N06_19661229d05?.nc
+   rm /projectsa/accord/SEAsia/START_FILES/ORCA0083-N06/1967/ORCA0083-N06_19680105d05*.nc
+   rm /projectsa/accord/SEAsia/START_FILES/ORCA0083-N06/1968/ORCA0083-N06_19671229d05?.nc
 
-Make special modification to 1967 NCML file to spoof 29th Dec 1966 timestamp to look like Dec 31st.
+
+Make special modification to 1967 NCML file to spoof 29th Dec 1966 timestamp to
+ look like Dec 31st, and the 5th Jan 1968 timestamp to look like 3rd Jan 1968
 
 ::
   vi NCML/ORCA0083_N06_1967.ncml
@@ -192,7 +197,7 @@ Make special modification to 1967 NCML file to spoof 29th Dec 1966 timestamp to 
      <aggregation type="joinExisting" dimName="time_counter" >
        <netcdf xmlns="http://www.unidata.ucar.edu/namespaces/netcdf/ncml-2.2">
          <aggregation type="joinExisting" dimName="time_counter" >
-             <!-- Spoof timestampt to look like Dec31th-->
+             <!-- Spoof timestamp to look like Dec31th-->
              <netcdf location="/projectsa/accord/SEAsia/START_FILES/ORCA0083-N06/1966/ORCA0083-N06_19661229d05U.nc"  coordValue="536241600" />
          </aggregation>
        </netcdf>
@@ -201,9 +206,18 @@ Make special modification to 1967 NCML file to spoof 29th Dec 1966 timestamp to 
              <scan location="/projectsa/accord/SEAsia/START_FILES/ORCA0083-N06/1967/"  regExp=".*d05U\.nc$" />
          </aggregation>
        </netcdf>
+       <netcdf xmlns="http://www.unidata.ucar.edu/namespaces/netcdf/ncml-2.2">
+         <aggregation type="joinExisting" dimName="time_counter" >
+             <!-- Spoof timestamp to look like Jan 3rd-->
+             <netcdf location="/projectsa/accord/SEAsia/START_FILES/ORCA0083-N06/1968/ORCA0083-N06_19680105d05U.nc"  coordValue="536500800" />
+         </aggregation>
+       </netcdf>
      </aggregation>
   </netcdf>
+
   ...
+
+
 
 
 
@@ -222,6 +236,15 @@ Note however that following the build statement you need to ``git checkout`` to
   cd $WORK/$USER/nrct/Python
 
 
+Generate PyNEMO namelist files
+==============================
+
+Genernate yearly namelist files over a specified range and with a specified destination
+directory for the PyNEMO output.
+::
+
+  cd /projectsa/accord/SEAsia/START_FILES/OPEN_BOUNDARIES
+  ./pynemo_namelist_setup.bsh 1970 1980 /projectsa/accord/SEAsia/INPUTS/OBC/1961-1969/
 
 
 
@@ -256,6 +279,17 @@ Copy the files to ARCHER::
   for file in SEAsia_bdy[UVT]_y1967*nc; do rsync -uvt $file jelt@login.archer.ac.uk:/work/n01/n01/jelt/SEAsia/INPUTS/OBC/.; done
 
 
+
+
+Or loop over years automatically (E.g.)::
+
+  cd /projectsa/accord/SEAsia/START_FILES/OPEN_BOUNDARIES
+  (nrct_env)livljobs6 OPEN_BOUNDARIES $ for y in $(seq 1970 1980)
+  > do
+  > echo $y
+  > pynemo -s namelist_$y.bdy
+  > for file in /projectsa/accord/SEAsia/INPUTS/OBC/1961-1969/SEAsia*_bdy?_y$ym??.nc; do rsync -uvt $file jelt@login.archer.ac.uk:/work/n01/n01/jelt/SEAsia/INPUTS/OBC/.; done
+  > done
 
 
 Generating harmonic TIDAL boundary conditions
