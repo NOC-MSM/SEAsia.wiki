@@ -288,8 +288,13 @@ Or loop over years automatically (E.g.)::
   > do
   > echo $y
   > pynemo -s namelist_$y.bdy
-  > for file in /projectsa/accord/SEAsia/INPUTS/OBC/1961-1969/SEAsia*_bdy?_y$ym??.nc; do rsync -uvt $file jelt@login.archer.ac.uk:/work/n01/n01/jelt/SEAsia/INPUTS/OBC/.; done
+  > for file in /projectsa/accord/SEAsia/INPUTS/OBC/1961-1969/SEAsia*_bdy?_y${y}m??.nc; do rsync -uvt $file jelt@login.archer.ac.uk:/work/n01/n01/jelt/SEAsia/INPUTS/OBC/.; done
   > done
+
+
+Or copy all the files across::
+  
+  for file in /projectsa/accord/SEAsia/INPUTS/OBC/1961-1969/SEAsia*_bdy?_y19??m??.nc; do rsync -uvt $file jelt@login.archer.ac.uk:/work/n01/n01/jelt/SEAsia/INPUTS/OBC/.   ; done
 
 
 Generating harmonic TIDAL boundary conditions
