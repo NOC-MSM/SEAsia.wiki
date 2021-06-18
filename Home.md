@@ -1,2 +1,3 @@
-Welcome to the SEAsia wiki!
-![](/FIGURES/ACCORD_SEAsia_bathy.png)
+Welcome to the SEVERN-SWOT wiki!
+
+Scripts to replicate the work on ARCHER2 are in the SCRIPTS directory
