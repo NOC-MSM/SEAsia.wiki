@@ -24,8 +24,8 @@ git checkout IMMERSE
 conda env create -f pynemo_37.yml
 conda activate pynemo3
 
- # Build and install pynemo
-#export JAVA_HOME=/usr/lib64/jvm/java  # Already set
+# Build and install pynemo
+#export JAVA_HOME=/usr/lib64/jvm/java  # Already set, but in the past has not being set has caused trouble.
 
 python setup.py build
 export PYTHONPATH=/work/n01/n01/$USER/miniconda3/envs/pynemo3/lib/python3.7/site-packages:$PYTHONPATH
@@ -40,27 +40,8 @@ Verify it works:
 
 ----
 
-
-----
-
-Install PyNEMO (master branch)
+Subsequent use of PyNEMO build might require explicitly updating the ``PYTHONPATH`` variable. E.g.
 ```
-cd /work/n01/n01/$USER
-git clone https://github.com/NOC-MSM/PyNEMO.git
-
-cd PyNEMO
-git checkout master
-conda env create -f pynemo_37.yml
-conda activate pynemo3_master
-
- # Build and install pynemo
-#export JAVA_HOME=/usr/lib64/jvm/java  # Already set
-
-python setup.py build
-export PYTHONPATH=/work/n01/n01/$USER/miniconda3/envs/pynemo3_master/lib/python3.7/site-packages:$PYTHONPATH
-python setup.py install
-
+conda activate pynemo3
+export PYTHONPATH=/work/n01/n01/$USER/miniconda3/envs/pynemo3/lib/python3.7/site-packages:$PYTHONPATH
 ```
-
-Verify it works:
-``pynemo -h``
