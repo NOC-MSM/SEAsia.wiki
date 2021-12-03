@@ -24,8 +24,8 @@ Install PyNEMO
     conda env create -f pynemo_37.yml
     conda activate pynemo3
 
-# Build and install pynemo
-#export JAVA_HOME=/usr/lib64/jvm/java  # Already set, but in the past has not being set has caused trouble.
+    # Build and install pynemo
+    #export JAVA_HOME=/usr/lib64/jvm/java  # Already set, but in the past has not being set has caused trouble.
 
     python setup.py build
     export PYTHONPATH=/work/n01/n01/$USER/miniconda3/envs/pynemo3/lib/python3.7/site-packages:$PYTHONPATH
