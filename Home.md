@@ -16,6 +16,8 @@ A specific region of focus includes exploring South East Asia (75E to 135E and -
 
 The model grid has 1/12&deg; lat-lon resolution and 75 hybrid sigma-z-partial-step vertical levels. Featuring:
 
+* NEMO v4.0.6
+* XIOS v2.5
 * FES2014 tides
 * Boundary conditions from ... (in prog.)
 * Freshwater forcing (in prog.)
@@ -31,6 +33,4 @@ The following process is followed to build and get started with this configurati
 ``git clone https://github.com/NOC-MSM/NEMO-RELOC.git``
 
 Then follow descriptions in this wiki.
-
-The example is based on NEMO v4.0.6 and XIOS v2.5:
 
