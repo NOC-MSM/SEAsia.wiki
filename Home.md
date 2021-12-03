@@ -1,3 +1,9 @@
 Welcome to the NEMO-RELOC wiki!
 
-Scripts to replicate the work on ARCHER2 are in the SCRIPTS directory
+A user guide to build ... on ARCHER2 
+
+To get started:
+
+    git clone https://github.com/NOC-MSM/NEMO-RELOC.git
+
+And follow the worked example in this wiki.
