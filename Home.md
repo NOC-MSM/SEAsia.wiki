@@ -30,8 +30,8 @@ The model grid has 1/12&deg; lat-lon resolution and 75 hybrid sigma-z-partial-st
 
 The following process is followed to build and get started with this configuration
 
-  git clone https://github.com/NOC-MSM/NEMO-RELOC.git
-  cd NEMO-RELOC
+    git clone https://github.com/NOC-MSM/NEMO-RELOC.git
+    cd NEMO-RELOC
 
 Then follow descriptions in this wiki.
 
