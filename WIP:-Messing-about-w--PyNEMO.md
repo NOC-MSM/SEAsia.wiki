@@ -21,6 +21,10 @@ Install PyNEMO. (Trying a version of master)
     export PYTHONPATH=/work/n01/n01/$USER/miniconda3/envs/pynemo3/lib/python3.7/site-packages:$PYTHONPATH
     python setup.py install
 
+On mac:
+
+   setenv PYTHONPATH /Users/jeff/opt/anaconda3/envs/pynemo/lib/python3.9/site-packages
+
 Something odd happened where a module seems to already exist. So I removed it and `python setup.py install` again
 
    rm /work/n01/n01/jelt/miniconda3/envs/pynemo3/share/proj/epsg
