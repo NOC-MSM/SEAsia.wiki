@@ -10,7 +10,7 @@ Install PyNEMO. (Trying a version of master)
 
     cd PyNEMO
     git checkout master-jp
-    conda env create -f pynemo_37.yml
+    conda env create -f pynemo_39.yml
     conda activate pynemo3
 
     # Build and install pynemo
