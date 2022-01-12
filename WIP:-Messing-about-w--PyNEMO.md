@@ -23,22 +23,24 @@ Install PyNEMO. (Trying a version of master)
 
 On mac:
 
-   conda env remove --name pynemo
-   conda env create -f pynemo_39.yml
-   conda activate pynemo
 
-   setenv JAVA_HOME /Library/Java/JavaVirtualMachines/jdk-17.0.1.jdk/Contents/Home
+    conda env remove --name pynemo
+    conda env create -f pynemo_39.yml
+    conda activate pynemo
 
-   python setup.py clean --all
-   python setup.py build
-   setenv PYTHONPATH /Users/jeff/opt/anaconda3/envs/pynemo/lib/python3.9/site-packages
-   python setup.py install
+    setenv JAVA_HOME /Library/Java/JavaVirtualMachines/jdk-17.0.1.jdk/Contents/Home
+
+    python setup.py clean --all
+    python setup.py build
+    setenv PYTHONPATH /Users/jeff/opt/anaconda3/envs/pynemo/lib/python3.9/site-packages
+    python setup.py install
+
 
 On livljobs8:
 
-   module load anaconda/5-2021
-   conda env remove --name pynemo
-   conda env create -f pynemo_39.yml
+    module load anaconda/5-2021
+    conda env remove --name pynemo
+    conda env create -f pynemo_39.yml
 
 Failed:
 ```
