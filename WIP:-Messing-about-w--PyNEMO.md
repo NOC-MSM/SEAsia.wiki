@@ -18,7 +18,7 @@ Install PyNEMO. (Trying a version of master)
 
     python setup.py clean --all
     python setup.py build
-    export PYTHONPATH=/work/n01/n01/$USER/miniconda3/envs/pynemo3/lib/python3.7/site-packages:$PYTHONPATH
+    export PYTHONPATH=/work/n01/n01/$USER/miniconda3/envs/pynemo3/lib/python3.9/site-packages:$PYTHONPATH
     python setup.py install
 
 On mac:
