@@ -23,7 +23,17 @@ Install PyNEMO. (Trying a version of master)
 
 On mac:
 
-   setenv PYTHONPATH /Users/jeff/opt/anaconda3/envs/pynemo/lib/python3.9/site-packages
+   conda env remove --name pynemo
+   conda env create -f pynemo_39.yml
+   conda activate pynemo
+setenv PYTHONPATH /Users/jeff/opt/anaconda3/envs/pynemo/lib/python3.9/site-packages
+
+
+On livljobs8:
+
+   module load anaconda/5-2021
+   conda env remove --name pynemo
+   conda env create -f pynemo_39.yml
 
 Something odd happened where a module seems to already exist. So I removed it and `python setup.py install` again
 
