@@ -49,14 +49,18 @@ On ARCHER2:
     git checkout master
     #conda env remove --name pynemo
     conda env create -f pynemo_39.yml
-conda activate pynemo
+    conda activate pynemo
 
-#export JAVA_HOME=/usr/lib64/jvm/java  # Already set, but in the past has not being set has caused trouble.
+    #export JAVA_HOME=/usr/lib64/jvm/java  # Already set, but in the past has not being set has caused trouble.
 
-python setup.py clean --all
-python setup.py build
-export PYTHONPATH=/work/n01/n01/$USER/miniconda3/envs/pynemo/lib/python3.9/site-packages:$PYTHONPATH
-python setup.py install
+    python setup.py clean --all
+    python setup.py build
+    export PYTHONPATH=/work/n01/n01/$USER/miniconda3/envs/pynemo/lib/python3.9/site-packages:$PYTHONPATH
+    python setup.py install
+
+Verify it works:
+
+    pynemo -h
 
 
 On livljobs8:
