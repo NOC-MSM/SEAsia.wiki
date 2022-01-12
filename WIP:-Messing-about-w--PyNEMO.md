@@ -26,14 +26,37 @@ On mac:
    conda env remove --name pynemo
    conda env create -f pynemo_39.yml
    conda activate pynemo
-setenv PYTHONPATH /Users/jeff/opt/anaconda3/envs/pynemo/lib/python3.9/site-packages
 
+   setenv JAVA_HOME /Library/Java/JavaVirtualMachines/jdk-17.0.1.jdk/Contents/Home
+
+   python setup.py clean --all
+   python setup.py build
+   setenv PYTHONPATH /Users/jeff/opt/anaconda3/envs/pynemo/lib/python3.9/site-packages
+   python setup.py install
 
 On livljobs8:
 
    module load anaconda/5-2021
    conda env remove --name pynemo
    conda env create -f pynemo_39.yml
+
+Failed:
+```
+...
+Verifying transaction: done
+Executing transaction: done
+Installing pip dependencies: \ Ran pip subprocess with arguments:
+['/work/jelt/conda-env/pynemo/bin/python', '-m', 'pip', 'install', '-U', '-r', '/vkamino/work/jelt/GitHub/PyNEMO/condaenv.ly662hc9.requirements.txt']
+Pip subprocess output:
+
+Pip subprocess error:
+/work/jelt/conda-env/pynemo/.tmpofjtgram: line 3: /work/jelt/conda-env/pynemo/bin/python: Permission denied
+
+failed
+
+CondaEnvException: Pip failed
+
+```
 
 Something odd happened where a module seems to already exist. So I removed it and `python setup.py install` again
 
