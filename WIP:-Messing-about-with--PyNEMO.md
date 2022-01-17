@@ -97,7 +97,9 @@ Try it out:
 
 ```
 pynemo -s inputs/namelist_local.bdy
-...
+Didn't find a proxy environment variable
+OrderedDict([('zco', False), ('zps', True), ('sco', False), ('hmin', -10), ('sbot_min', 10.0), ('sbot_max', 7000.0), ('s_sigma', False), ('hc', 150.0), ('src_hgr', './benchmark/grid_low_res_C/mesh_hgr.nc'), ('src_zgr', './benchmark/grid_low_res_C/mesh_zgr.nc'), ('dst_hgr', './benchmark/grid_C/mesh_hgr_zps.nc'), ('dst_zgr', './benchmark/grid_C/mesh_zgr_zps.nc'), ('src_msk', './benchmark/grid_low_res_C/mask.nc'), ('bathy', './benchmark/grid_C/NNA_R12_bathy_meter_bench.nc'), ('src_dir', './inputs/src_data_local.ncml'), ('dst_dir', './outputs/'), ('fn', 'NNA_R12'), ('fv', -1e+20), ('src_time_adj', 0), ('dst_metainfo', 'Benchmarking Data'), ('coords_file', 'coordinates.bdy.nc'), ('mask_file', 'mask.nc'), ('dyn2d', False), ('dyn3d', False), ('tra', True), ('ice', False), ('rimwidth', 9), ('tide', False), ('tide_model', 'FES'), ('clname', {'1': "'M2'", '2': "'S2'", '3': "'K2'"}), ('trans', True), ('year_000', 1979), ('year_end', 1979), ('month_000', 11), ('month_end', 11), ('dst_calendar', 'gregorian'), ('base_year', 1960), ('tide_grid', './src_data/tide/grid_tpxo7.2.nc'), ('tide_h', './src_data/tide/h_tpxo7.2.nc'), ('tide_u', './src_data/tide/u_tpxo7.2.nc'), ('wei', 1), ('r0', 0.041666666), ('history', 'Benchmarking test case'), ('nemo3p4', True), ('alpha', 0), ('beta', 0), ('gamma', 0), ('mask_max_depth', 100.0), ('mask_shelfbreak_dist', 20000.0)])
+./inputs/src_data_local.ncml
 /vkamino/work/jelt/GitHub/PyNEMO/pynemo/nemo_bdy_extr_tm3.py:651: RuntimeWarning: invalid value encountered in true_divide
   dst_bdy = (np.nansum(sc_bdy[vn,:,:,:] * dist_wei, 2) /
 /vkamino/work/jelt/GitHub/PyNEMO/pynemo/nemo_bdy_extr_tm3.py:676: RuntimeWarning: invalid value encountered in true_divide
