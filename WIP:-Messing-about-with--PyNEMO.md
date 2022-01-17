@@ -88,7 +88,7 @@ Verify it works:
 Link in benchmarking resources, and make outputs dir
 ```
 
-ln -s /work/jdha/PyNEMO/inputs/benchmark /login/jelt/work/GitHub/PyNEMO/inputs/.
+ln -s /work/jdha/PyNEMO/inputs/benchmark /login/jelt/work/GitHub/PyNEMO/.
 mkdir /work/jdha/PyNEMO/outputs
 
 ```
