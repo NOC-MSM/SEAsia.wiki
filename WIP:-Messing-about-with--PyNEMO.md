@@ -65,25 +65,26 @@ Verify it works:
 
 On livljobs8:
 
-    module load anaconda/5-2021
-    conda env remove --name pynemo
+    module load anaconda/3-2018_12
     conda env create -f pynemo_39.yml
 
-Failed:
+permissions issue. Manaully fix `chmod -R u+x /work/jelt/conda-env/pynemo/bin`. 
+
+    source activate pynemo
+
+Then manually pip install the remaining packages: ``pip install pyjnius seawater thredds-crawler``
+
+    export JAVA_HOME=/usr/lib/jvm/java-1.8.0-openjdk-1.8.0.312.b07-1.el7_9.x86_64/
+
+    python setup.py build
+    export PYTHONPATH=/work/jelt/conda-env/pynemo/lib/python3.9/site-packages:$PYTHONPATH
+    python setup.py install
+
+Verify it works:
+
+    pynemo -h
 ```
-...
-Verifying transaction: done
-Executing transaction: done
-Installing pip dependencies: \ Ran pip subprocess with arguments:
-['/work/jelt/conda-env/pynemo/bin/python', '-m', 'pip', 'install', '-U', '-r', '/vkamino/work/jelt/GitHub/PyNEMO/condaenv.ly662hc9.requirements.txt']
-Pip subprocess output:
 
-Pip subprocess error:
-/work/jelt/conda-env/pynemo/.tmpofjtgram: line 3: /work/jelt/conda-env/pynemo/bin/python: Permission denied
-
-failed
-
-CondaEnvException: Pip failed
 ```
 
 Probably need to use miniconda instead of available modules.
