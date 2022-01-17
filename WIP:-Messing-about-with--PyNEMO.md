@@ -83,12 +83,27 @@ Then manually pip install the remaining packages: ``pip install pyjnius seawater
 Verify it works:
 
     pynemo -h
+
+
+Link in benchmarking resources, and make outputs dir
 ```
 
+ln -s /work/jdha/PyNEMO/inputs/benchmark /login/jelt/work/GitHub/PyNEMO/inputs/.
+mkdir /work/jdha/PyNEMO/outputs
+
 ```
 
-Probably need to use miniconda instead of available modules.
+Try it out:
 
+```
+pynemo -s inputs/namelist_local.bdy
+...
+/vkamino/work/jelt/GitHub/PyNEMO/pynemo/nemo_bdy_extr_tm3.py:651: RuntimeWarning: invalid value encountered in true_divide
+  dst_bdy = (np.nansum(sc_bdy[vn,:,:,:] * dist_wei, 2) /
+/vkamino/work/jelt/GitHub/PyNEMO/pynemo/nemo_bdy_extr_tm3.py:676: RuntimeWarning: invalid value encountered in true_divide
+  dst_bdy = (np.nansum(dst_bdy.flatten('F')[self.id_121] *
+Execution Time: 20.159401178359985
+```
 
 
 
