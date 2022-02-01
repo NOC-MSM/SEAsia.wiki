@@ -63,6 +63,22 @@ Verify it works:
     pynemo -h
 
 
+Create link to FES2014 dir:
+
+    ln -s /work/n01/n01/shared/jelt/FES2014 inputs/.
+
+Make new output directory:
+
+    mkdir outputs
+
+Try it out:
+
+    pynemo -s inputs/namelist_local.bdy
+
+
+
+
+
 On livljobs8:
 
     module load anaconda/3-2018_12
