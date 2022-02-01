@@ -74,7 +74,7 @@ permissions issue. Manaully fix `chmod -R u+x /work/jelt/conda-env/pynemo/bin`.
 
 Then manually pip install the remaining packages: ``pip install pyjnius seawater thredds-crawler``
 
-    export JAVA_HOME=/usr/lib/jvm/java-1.8.0-openjdk-1.8.0.312.b07-1.el7_9.x86_64/
+    export JAVA_HOME=/usr/lib/jvm/java-1.8.0-openjdk-1.8.0.322.b06-1.el7_9.x86_64/
 
     python setup.py build
     export PYTHONPATH=/work/jelt/conda-env/pynemo/lib/python3.9/site-packages:$PYTHONPATH
