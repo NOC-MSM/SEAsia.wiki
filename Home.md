@@ -30,8 +30,6 @@ The model grid has 1/12&deg; lat-lon resolution and 75 hybrid sigma-z-partial-st
 
 The following process is followed to build and get started with this configuration
 
-    git clone https://github.com/NOC-MSM/NEMO-RELOC.git SEAsia
+    git clone https://github.com/NOC-MSM/SEAsia.git
     cd SEAsia
-
-Where here, for example we called the target configuration `SEAsia`. Then follow descriptions in this wiki.
 
