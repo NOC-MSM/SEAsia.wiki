@@ -1,10 +1,14 @@
+<!-- WIKIDOC PDFONLY
+<h1>###_WIKIDOC_TITLE_###</h1>
+WIKIDOC PDFONLY -->
+
 # Notes setting up PyNEMO on ARCHER2
 
 Install miniconda
 
     cd /work/n01/n01/<user>
     wget https://repo.continuum.io/miniconda/Miniconda3-latest-Linux-x86_64.sh
-    chmod u+x Miniconda3-latest-Linux-x86_64.sh 
+    chmod u+x Miniconda3-latest-Linux-x86_64.sh
     ./Miniconda3-latest-Linux-x86_64.sh
 
 Install in `/work/n01/n01/$USER/miniconda3` when prompted.

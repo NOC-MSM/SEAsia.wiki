@@ -1,3 +1,7 @@
+<!-- WIKIDOC PDFONLY
+<h1>###_WIKIDOC_TITLE_###</h1>
+WIKIDOC PDFONLY -->
+
 Generating open boundary condition files from NEMO parent data
 ==============================================================
 
@@ -293,7 +297,7 @@ Or loop over years automatically (E.g.)::
 
 
 Or copy all the files across::
-  
+
   for file in /projectsa/accord/SEAsia/INPUTS/OBC/1961-1969/SEAsia*_bdy?_y19??m??.nc; do rsync -uvt $file jelt@login.archer.ac.uk:/work/n01/n01/jelt/SEAsia/INPUTS/OBC/.   ; done
 
 

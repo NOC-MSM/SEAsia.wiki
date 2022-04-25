@@ -26,7 +26,7 @@ In particular edit:
 E.g.
 ```
 <!-- WIKIDOC CONFIG
---filename SEVERN-SWOT_Apr22.pdf
+--filename SEAsia_Apr22.pdf
 --page-size A4
 --margin-top 2cm
 --margin-left 2cm
@@ -70,7 +70,7 @@ WIKIDOC HTMLFOOT -->
 <!-- the following WIKIDOC comments are optional -->
 
 <!-- WIKIDOC COVER
-<div class='covertitle'><b>SEVERN-SWOT</b> Documentation<br><span class='generated'>generated from https://github.com/JMMP-Group/SEVERN-SWOT/wiki: ###_WIKIDOC_GENDATE_###</span></div>
+<div class='covertitle'><b>SEAsia</b> Documentation<br><span class='generated'>generated from https://github.com/NOC-MSM/SEAsia/wiki: ###_WIKIDOC_GENDATE_###</span></div>
 WIKIDOC COVER -->
 
 <!-- WIKIDOC TOCXSL
@@ -156,13 +156,13 @@ to the top of each page so that the file name is included as the page header
 
 ### Compile pdf
 
-In a python environment execute the following. (I used python=3.8 but think it was an otherwise vanilla conda environment. E.g. `conda create --name wikidoc_env python=3.8`. Then `activate wikidoc_env`). Then from within the `wikidoc` repo directory:
+In a python environment execute the following. (I used python=3.8 but think it was an otherwise vanilla conda environment. E.g. `conda create --name wikidoc_env python=3.8`. Then `conda activate wikidoc_env`). Then from within the `wikidoc` repo directory:
 
 ```
 python wikidoc.py <path-to-wkhtmltopdf> <path-to-wiki-repo>
 ```
 E.g.
 ```
-python wikidoc.py /usr/local/bin/wkhtmltopdf ~/GitHub/SEVERN-SWOT.wiki
+python wikidoc.py /usr/local/bin/wkhtmltopdf ~/GitHub/SEAsia.wiki
 ```
 The PDF is generated in the repo directory.

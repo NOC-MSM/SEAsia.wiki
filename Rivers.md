@@ -1,3 +1,7 @@
+<!-- WIKIDOC PDFONLY
+<h1>###_WIKIDOC_TITLE_###</h1>
+WIKIDOC PDFONLY -->
+
 # Rivers
 
 This is one of the most challenging and time consuming aspect of configuring a region model. Geographic detail for, often 100s of, river mouths is lost in either observational river gauge data (often far up stream) or in hydrological model output (e.g. standard global resolution is 1/4 degree). Multichannel deltas and canalised rivers lead to further uncertainty in assigning freshwater input locations. There is a need for automatic approach here, but usually this a highly manual exercise, e.g. resorting to google maps.
