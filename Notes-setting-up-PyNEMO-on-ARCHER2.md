@@ -2,9 +2,7 @@
 <h1>###_WIKIDOC_TITLE_###</h1>
 WIKIDOC PDFONLY -->
 
-# Notes setting up PyNEMO on ARCHER2
-
-Install miniconda
+### Install miniconda
 
     cd /work/n01/n01/<user>
     wget https://repo.continuum.io/miniconda/Miniconda3-latest-Linux-x86_64.sh
@@ -18,7 +16,7 @@ Close and open shell
 
 ----
 
-Install PyNEMO
+### Install PyNEMO
 
     cd /work/n01/n01/$USER
     git clone https://github.com/NOC-MSM/PyNEMO.git

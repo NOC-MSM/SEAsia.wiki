@@ -2,8 +2,6 @@
 <h1>###_WIKIDOC_TITLE_###</h1>
 WIKIDOC PDFONLY -->
 
-# Rivers
-
 This is one of the most challenging and time consuming aspect of configuring a region model. Geographic detail for, often 100s of, river mouths is lost in either observational river gauge data (often far up stream) or in hydrological model output (e.g. standard global resolution is 1/4 degree). Multichannel deltas and canalised rivers lead to further uncertainty in assigning freshwater input locations. There is a need for automatic approach here, but usually this a highly manual exercise, e.g. resorting to google maps.
 
 It can be challenging to construct appropriate river forcing data that are compatible with the atmospheric data and are of the desired spatial and temporal resolution for the region of study. Conveniently,  surface-atmospheric datasets aimed for driving ocean-sea ice models often provide gridded river outflow to the ocean that is by designed compatible with the atmospheric forcing such that the global freshwater budget is closed. Such datasets include the forcing for Coordinated Ocean-ice Reference Experiments (CORE) [(Large et al., 2009)](https://doi.org/10.1007/s00382-008-0441-3) and the JRA-55 dataset based on the Japanese 55-year atmospheric reanalysis [(Tsujino et al., 2018)](https://doi.org/10.1016/j.ocemod.2018.07.002).
