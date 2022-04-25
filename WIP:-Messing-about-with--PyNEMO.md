@@ -1,4 +1,4 @@
-# Notes setting up PyNEMO on ARCHER2
+### Notes setting up PyNEMO on ARCHER2
 
 Install miniconda, as described in ...
 
@@ -84,7 +84,7 @@ On livljobs8:
     module load anaconda/3-2018_12
     conda env create -f pynemo_39.yml
 
-permissions issue. Manaully fix `chmod -R u+x /work/jelt/conda-env/pynemo/bin`. 
+permissions issue. Manaully fix `chmod -R u+x /work/jelt/conda-env/pynemo/bin`.
 
     source activate pynemo
 
@@ -139,4 +139,3 @@ Subsequent use of PyNEMO build might require explicitly updating the ``PYTHONPAT
 
 
 ----
-
