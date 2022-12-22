@@ -135,9 +135,9 @@ The model grid has 1/12&deg; lat-lon resolution and 75 hybrid sigma-z-partial-st
 * NEMO v4.0.6
 * XIOS v2.5
 * FES2014 tides
-* Boundary conditions from ... (in prog.)
-* Freshwater forcing (in prog.)
-* ERA5 wind and sea level pressure (in prog.)
+* Boundary conditions
+* Freshwater forcing
+* ERA5 wind and sea level pressure
 
 ![SE Asia bathymetry](https://github.com/NOC-MSM/SEAsia/wiki/FIGURES/ACCORD_SEAsia_bathy.png)
 
